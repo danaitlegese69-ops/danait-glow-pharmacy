@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danait Glow Pharmacy & Cosmetics - POS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="theme-color" content="#0d9488">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --secondary: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 75px; }
+    header {
+      background: var(--primary); color: white; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.02rem; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .top-badge {
+      background: rgba(255,255,255,0.2); border: 1px solid white;
+      color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; cursor: pointer; width: auto;
+    }
+    .lang-badge { background: #ffffff; color: var(--primary-dark); font-weight: bold; }
+    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--card); padding: 14px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--primary);
+    }
+    .stat-card.profit { border-color: var(--success); }
+    .stat-card.expense { border-color: var(--danger); }
+    .stat-card.stock { border-color: var(--warning); }
+    .stat-title { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: bold; margin-top: 4px; }
+    .card {
+      background: var(--card); padding: 15px; border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px;
+    }
+    .card.new-item-card { border-top: 4px solid var(--secondary); background: #f8fafc; }
+    h2 { margin-top: 0; font-size: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; margin-bottom: 4px; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.92rem; background: white;
+    }
+    .search-box {
+      border: 2px solid var(--primary); background: #f0fdfa; margin-bottom: 10px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      background: var(--primary); color: white; border: none; padding: 11px;
+      border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; width: 100%;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.btn-blue { background: var(--secondary); }
+    button.btn-blue:hover { background: #1d4ed8; }
+    .price-btns { display: flex; gap: 10px; margin: 8px 0; }
+    .price-btn { background: #e2e8f0; color: var(--text); flex: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 9px 5px; border-bottom: 1px solid #e2e8f0; }
+    th { color: var(--muted); }
+    .badge { padding: 3px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: bold; }
+    .badge-drugs { background: #dbeafe; color: #1e40af; }
+    .badge-cos { background: #fce7f3; color: #9d174d; }
+    .badge-other { background: #dcfce7; color: #166534; }
+    .badge-unpriced { background: #fef3c7; color: #92400e; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: white;
+      display: flex; border-top: 1px solid #e2e8f0; z-index: 100;
+    }
+    .nav button {
+      background: none; color: var(--muted); border-radius: 0; padding: 12px 4px; font-size: 0.8rem;
+    }
+    .nav button.active { color: var(--primary); border-top: 3px solid var(--primary); font-weight: bold; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .bar-bg { background: #e2e8f0; height: 9px; border-radius: 5px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--primary); }
+    .alert-loss { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+    .mini-btn { padding: 5px 8px; font-size: 0.75rem; width: auto; background: #0284c7; }
+    .filter-pills { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .pill { padding: 6px 12px; border-radius: 20px; background: #e2e8f0; color: var(--text); font-size: 0.8rem; width: auto; }
+    .pill.active { background: var(--primary); color: white; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 data-i18n="appTitle">ዳናይት ግሎ ፋርማሲ (Danait Glow)</h1>
+    <small data-i18n="offlineReady">Offline Ready (ያለ ኢንተርኔት ይሰራል)</small>
+  </div>
+  <div class="header-actions">
+    <button class="top-badge lang-badge" onclick="toggleLang()" id="langBtn">EN / አማ</button>
+    <button class="top-badge" onclick="toggleRole()" id="roleBtn">ባለቤት (Admin)</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 1. ዳሽቦርድ እና ሪፖርት / Dashboard & Reports -->
+  <div id="tab-dashboard" class="section active">
+    <div id="lossAlert"></div>
+    <div class="grid">
+      <div class="stat-card">
+        <div class="stat-title" data-i18n="totalSales">ጠቅላላ ሽያጭ</div>
+        <div class="stat-val" id="totalSales">0</div>
+      </div>
+      <div class="stat-card profit admin-only">
+        <div class="stat-title" data-i18n="netProfit">የተጣራ ትርፍ</div>
+        <div class="stat-val" id="netProfit">0</div>
+      </div>
+      <div class="stat-card expense">
+        <div class="stat-title" data-i18n="totalExpense">ጠቅላላ ወጪ</div>
+        <div class="stat-val" id="totalExpense">0</div>
+      </div>
+      <div class="stat-card stock">
+        <div class="stat-title" data-i18n="inStock">በመጋዘን ያሉ ዕቃዎች</div>
+        <div class="stat-val" id="totalStock">0</div>
+      </div>
+    </div>
+
+    <div class="card admin-only">
+      <h2 data-i18n="flowTitle">የትርፍ እና የዕቃ ፍሰት (Stock & Profit Flow)</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thItem">ዕቃ</th>
+              <th data-i18n="thCat">ምድብ</th>
+              <th data-i18n="thIn">የገባ</th>
+              <th data-i18n="thSold">የተሸጠ</th>
+              <th data-i18n="thRem">ቀሪ</th>
+              <th data-i18n="thProfit">ትርፍ</th>
+            </tr>
+          </thead>
+          <tbody id="flowTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="expChartTitle">የወጪዎች ትንተና (የቱ ጋር ብዙ ወጣ?)</h2>
+      <div id="expenseChart"></div>
+    </div>
+  </div>
+
+  <!-- 2. ፈጣን ሽያጭ መመዝገቢያ / POS Sale -->
+  <div id="tab-sale" class="section">
+    <div class="card">
+      <h2 data-i18n="posTitle">ፈጣን ሽያጭ መመዝገቢያ (POS)</h2>
+      <div class="form-group">
+        <label data-i18n="searchSaleLabel">ዕቃ በስም ይፈልጉ (Drugs, Cosmetics, Others)</label>
+        <input type="text" id="saleSearch" class="search-box" data-i18n-ph="searchSalePh" placeholder="ምሳሌ: Amox, Perfume, Feeding Bottle, Blackseed..." oninput="filterSaleDropdown()">
+        <select id="saleItemSelect" onchange="onSelectSaleItem()"></select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="selectPriceLabel">የመሸጫ ዋጋ ይምረጡ (Min / Max)</label>
+        <div class="price-btns">
+          <button type="button" class="price-btn" id="btnMinPrice" onclick="pickPrice('min')">Min: 0</button>
+          <button type="button" class="price-btn" id="btnMaxPrice" onclick="pickPrice('max')">Max: 0</button>
+        </div>
+        <input type="number" id="saleUnitPrice" data-i18n-ph="unitPricePh" placeholder="የተሸጠበት ዋጋ">
+      </div>
+      <div class="form-group">
+        <label data-i18n="soldQtyLabel">የተሸጠ ብዛት (ፍሬ)</label>
+        <input type="number" id="saleQty" value="1" min="1">
+      </div>
+      <button onclick="recordSale()" data-i18n="btnRecordSale">ሽያጩን መዝግብ</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="recentSalesTitle">የቅርብ ጊዜ ሽያጮች</h2>
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thItem">ዕቃ</th>
+            <th data-i18n="thQty">ብዛት</th>
+            <th data-i18n="thPrice">ዋጋ</th>
+            <th data-i18n="thTotal">ጠቅላላ</th>
+          </tr>
+        </thead>
+        <tbody id="salesHistoryTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. ክምችት እና አዲስ ዕቃ መመዝገቢያ / Inventory & Add New -->
+  <div id="tab-inventory" class="section">
+    
+    <!-- ክፍል 1: ካለው ዝርዝር መርጦ ዋጋና ብዛት መሙላት -->
+    <div class="card admin-only">
+      <h2 data-i18n="stockEntryTitle">1. ካለው ዝርዝር መርጠው ብዛት እና ዋጋ ያስገቡ</h2>
+      <div class="form-group">
+        <label data-i18n="selectItemLabel">ዕቃ ይፈልጉ / ይምረጡ</label>
+        <input type="text" id="stockSearch" class="search-box" data-i18n-ph="searchStockPh" placeholder="ስም ጽፈው ይፈልጉ..." oninput="filterStockDropdown()">
+        <select id="stockItemSelect" onchange="onSelectStockItem()"></select>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label data-i18n="addedQtyLabel">የገባ ብዛት (ፍሬ / ፓኮ)</label>
+          <input type="number" id="addQty" placeholder="50">
+        </div>
+        <div class="form-group">
+          <label data-i18n="costPriceLabel">የአንድ ፍሬ መግዣ ዋጋ (ብር)</label>
+          <input type="number" id="setCost" placeholder="15">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label data-i18n="minPriceLabel">ዝቅተኛ መሸጫ (Min Price)</label>
